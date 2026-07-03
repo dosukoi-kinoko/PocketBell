@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケベルならそ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@400;500;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#2A1B4E; --night2:#3B2470;
+    --lcd:#8CFFC0; --lcd-dim:#4E9C77;
+    --pink:#FF5CA8; --lavender:#C9AEFF;
+    --cream:#FFF6E7; --gold:#FFD23F; --ink:#241542;
+    --shell:#F4E9FF; --shell2:#E3D2FF;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; min-height:100vh;
+    background:radial-gradient(circle at 15% 8%,#4a2f8a 0%,transparent 45%),
+               radial-gradient(circle at 85% 92%,#5a2f7a 0%,transparent 45%),
+               var(--night);
+    font-family:'M PLUS Rounded 1c',sans-serif; color:var(--ink);
+    padding:18px 14px 40px; display:flex; justify-content:center;
+  }
+  .wrap{width:100%;max-width:400px;}
+  .title{
+    text-align:center; font-family:'Zen Maru Gothic',sans-serif; font-weight:900;
+    color:var(--cream); font-size:clamp(20px,6vw,25px); margin:0 0 4px;
+    text-shadow:2px 2px 0 var(--pink), 0 0 20px rgba(255,92,168,.5);
+  }
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .gearbtn{
+    background:var(--night2); color:var(--lavender); border:none; border-radius:999px;
+    width:30px; height:30px; font-size:14px; cursor:pointer; box-shadow:0 3px 0 #22174a;
+  }
+
+  .screen-block{display:none;}
+  .screen-block.active{display:block;}
+
+  .card{
+    background:var(--cream); border-radius:20px; padding:20px 18px; text-align:center;
+    box-shadow:0 8px 0 rgba(0,0,0,.18), 0 14px 22px rgba(0,0,0,.25);
+  }
+  .card p{font-size:13px; line-height:1.8; color:#5a4a78; margin:6px 0 14px;}
+  .card input[type=text]{
+    width:100%; padding:10px 12px; border-radius:10px; border:2px solid #ddc9ff;
+    font-family:'Zen Maru Gothic',sans-serif; font-size:16px; text-align:center; margin-bottom:12px;
+  }
+  .bigbtn{
+    background:var(--gold); color:#5b3b00; border:none; border-radius:999px; padding:12px 28px;
+    font-family:'Zen Maru Gothic',sans-serif; font-weight:900; font-size:15px; cursor:pointer;
+    box-shadow:0 5px 0 #c99a00;
+  }
+  .bigbtn:active{transform:translateY(3px); box-shadow:0 2px 0 #c99a00;}
+  .bigbtn.pink{background:var(--pink); color:#fff; box-shadow:0 5px 0 #c23b7f;}
+  .bigbtn.pink:active{box-shadow:0 2px 0 #c23b7f;}
+
+  .receiver-icon{font-size:64px; margin-bottom:6px; display:inline-block;}
+  .receiver-icon.lifted{animation:lift 1s ease;}
+  @keyframes lift{0%{transform:rotate(0);}30%{transform:rotate(-18deg) translateY(-6px);}100%{transform:rotate(-18deg) translateY(-6px);}}
+
+  /* Phone shell (shared) */
+  .phone{
+    background:linear-gradient(160deg,var(--shell),var(--shell2) 70%);
+    border-radius:30px; padding:14px 14px 20px;
+    box-shadow:0 14px 0 #b79ce8, 0 20px 30px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.6);
+    position:relative;
+  }
+  .phone::before{content:"✧"; position:absolute; top:8px; right:16px; color:var(--pink); font-size:14px; opacity:.7;}
+  .phone::after{content:"♡"; position:absolute; top:8px; left:16px; color:var(--pink); font-size:13px; opacity:.6;}
+
+  .screen{
+    background:#0e2418; border-radius:12px; padding:14px; margin-bottom:14px;
+    box-shadow:inset 0 0 14px rgba(0,0,0,.7), inset 0 0 40px rgba(140,255,192,.06);
+    border:3px solid #17321f; min-height:70px;
+  }
+  .lbl{font-family:'DotGothic16',monospace; color:var(--lcd-dim); font-size:10px; letter-spacing:.15em;}
+  .lcd-big{
+    font-family:'Zen Maru Gothic',sans-serif; font-weight:900; color:var(--lcd);
+    font-size:22px; text-shadow:0 0 8px rgba(140,255,192,.6); margin:2px 0 8px; letter-spacing:.05em;
+  }
+  .lcd-num{
+    font-family:'DotGothic16',monospace; color:var(--lcd); font-size:20px; letter-spacing:.12em;
+    min-height:26px; text-shadow:0 0 6px rgba(140,255,192,.6); word-break:break-all;
+  }
+  .lcd-num .cursor{display:inline-block; width:9px; height:17px; background:var(--lcd); vertical-align:middle; animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .status-line{font-family:'DotGothic16',monospace; font-size:11px; margin-top:6px; min-height:14px; color:var(--lcd-dim);}
+  .status-line.ok{color:var(--lcd);}
+  .status-line.ng{color:#ff8c8c;}
+  .screen.shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .key{
+    position:relative; aspect-ratio:1/0.8; border:none; border-radius:16px;
+    background:linear-gradient(180deg,#ffffff,#f1e6ff 65%,#e5d4ff);
+    box-shadow:0 5px 0 #c6aef2, 0 8px 10px rgba(60,30,110,.25);
+    cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition:transform .04s ease, box-shadow .04s ease; user-select:none;
+  }
+  .key .digit{font-family:'Zen Maru Gothic',sans-serif; font-weight:900; font-size:20px; color:var(--ink);}
+  .key .kana{font-size:9px; color:var(--pink); font-weight:700; margin-top:1px;}
+  .key.func .digit,.key.func .kana{color:#7a5fb8;}
+  .key.send{background:linear-gradient(180deg,#fff2b8,var(--gold) 70%,#f2c400); box-shadow:0 5px 0 #c99a00, 0 8px 10px rgba(60,30,110,.25);}
+  .key.send .digit{color:#5b3b00; font-size:14px;}
+  .key.pressed{transform:translateY(4px); box-shadow:0 1px 0 #c6aef2, 0 2px 4px rgba(60,30,110,.2);}
+  .key.send.pressed{box-shadow:0 1px 0 #c99a00, 0 2px 4px rgba(60,30,110,.2);}
+  .cord{width:56px; height:16px; margin:12px auto 0; border:3px dashed var(--pink); border-top:none; border-radius:0 0 40px 40px; opacity:.5;}
+
+  /* Recipient card */
+  .recipient{
+    display:flex; align-items:center; gap:10px; background:#fff; border:2px solid #eee0ff;
+    border-radius:14px; padding:10px 12px; margin-bottom:12px;
+  }
+  .recipient .avatar{font-size:28px;}
+  .recipient .info{text-align:left;}
+  .recipient .name{font-family:'Zen Maru Gothic',sans-serif; font-weight:700; font-size:14px;}
+  .recipient .num{font-family:'DotGothic16',monospace; font-size:13px; color:var(--pink);}
+
+  .instr{
+    background:var(--gold); border-radius:14px; padding:10px 14px; margin-bottom:12px;
+    font-family:'Zen Maru Gothic',sans-serif; font-weight:700; font-size:13px; color:#5b3b00;
+    box-shadow:0 3px 0 #c99a00; transform:rotate(-1deg);
+  }
+
+  .tablebtn{
+    display:block; margin:16px auto 0; background:var(--night2); color:var(--lavender);
+    border:none; border-radius:999px; padding:8px 18px; font-size:12px; font-weight:700;
+    font-family:'Zen Maru Gothic',sans-serif; box-shadow:0 3px 0 #22174a; cursor:pointer;
+  }
+
+  /* HUD (game screen) */
+  .hud{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;}
+  .chip{
+    background:var(--night2); color:var(--cream); border-radius:999px;
+    padding:5px 12px; font-size:12px; font-weight:700; font-family:'Zen Maru Gothic',sans-serif;
+    box-shadow:0 3px 0 #22174a;
+  }
+  .chip.score{background:var(--gold); color:#5b3b00; box-shadow:0 3px 0 #c99a00;}
+  .chip.combo{background:var(--pink); color:#fff; box-shadow:0 3px 0 #c23b7f;}
+  .chip.call{background:#4caf7d; color:#fff; box-shadow:0 3px 0 #2f7a52;}
+  .timerbar-outer{height:10px; border-radius:6px; background:#1c1140; overflow:hidden; margin-bottom:14px; box-shadow:inset 0 2px 4px rgba(0,0,0,.4);}
+  .timerbar-inner{height:100%; width:100%; background:var(--lcd); transition:width .1s linear, background .3s;}
+  .chip.fever{background:linear-gradient(90deg,#ff6fa5,#ffd23f,#8cffc0); color:#2A1B4E; box-shadow:0 3px 0 #7a5fb8; display:none;}
+  .chip.fever.show{display:inline-block;}
+  .phone.fever{animation:feverGlow 1s linear infinite;}
+  @keyframes feverGlow{
+    0%{box-shadow:0 14px 0 #b79ce8, 0 20px 30px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.6), 0 0 22px 5px #ff6fa5;}
+    33%{box-shadow:0 14px 0 #b79ce8, 0 20px 30px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.6), 0 0 22px 5px #ffd23f;}
+    66%{box-shadow:0 14px 0 #b79ce8, 0 20px 30px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.6), 0 0 22px 5px #8cffc0;}
+    100%{box-shadow:0 14px 0 #b79ce8, 0 20px 30px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.6), 0 0 22px 5px #ff6fa5;}
+  }
+  .screen.flashgold{animation:flashgold .5s;}
+  @keyframes flashgold{
+    0%{box-shadow:inset 0 0 14px rgba(0,0,0,.7), 0 0 34px 10px #ffd23f;}
+    100%{box-shadow:inset 0 0 14px rgba(0,0,0,.7), inset 0 0 40px rgba(140,255,192,.06);}
+  }
+
+  /* Modal (table) */
+  .modal-bg{position:fixed; inset:0; background:rgba(20,10,40,.75); display:none; align-items:center; justify-content:center; padding:20px; z-index:10;}
+  .modal-bg.show{display:flex;}
+  .modal{background:var(--cream); border-radius:18px; padding:16px; max-width:380px; width:100%; max-height:80vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,.5);}
+  .modal h3{font-family:'Zen Maru Gothic',sans-serif; margin:0 0 10px; font-size:15px;}
+  .mini-table{width:100%; border-collapse:separate; border-spacing:3px; font-size:11px;}
+  .mini-table th{color:#7a5fb8; font-size:10px;}
+  .mini-table td{background:#f1e9ff; border:1px solid #ddc9ff; border-radius:6px; text-align:center; padding:4px 1px;}
+  .mini-table td b{display:block; font-family:'Zen Maru Gothic',sans-serif; font-size:12px;}
+  .mini-table td span{display:block; color:var(--pink); font-size:9px;}
+  .modal .extra{font-size:11px; line-height:1.8; margin-top:10px; color:#6a5a88;}
+  .closebtn{display:block; margin:12px auto 0; background:var(--pink); color:#fff; border:none; border-radius:999px; padding:7px 20px; font-weight:700; font-size:12px; cursor:pointer;}
+
+  .result h2{font-family:'Zen Maru Gothic',sans-serif; font-size:20px; color:var(--pink); margin:6px 0;}
+  .result .num{font-family:'DotGothic16',monospace; color:var(--night2); font-size:34px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="title" style="flex:1">ポケベルならそ</div>
+    <button class="gearbtn" id="gearBtn" title="名前設定">⚙</button>
+  </div>
+
+  <!-- ① 名前登録（初回のみ） -->
+  <div class="screen-block" id="screenName">
+    <div class="card">
+      <div style="font-size:32px;margin-bottom:6px;">📛</div>
+      <p>はじめまして！<br>メッセージの最後につける<br><b>あなたの なまえ</b>を とうろくしてね<br>（あとで設定から へんこう できるよ）</p>
+      <input type="text" id="nameInput" placeholder="れい：ゆかり" maxlength="8">
+      <br>
+      <button class="bigbtn" id="nameSaveBtn">とうろくする</button>
+    </div>
+  </div>
+
+  <!-- ②' れんしゅう（すしステージ） -->
+  <div class="screen-block" id="screenPractice">
+    <div class="card" style="padding-bottom:14px;">
+      <div style="font-size:12px;color:#8a7aa8;margin-bottom:2px;">れんしゅう <span id="practiceProgress">1/4</span></div>
+      <div style="font-size:52px;line-height:1.2;" id="practiceEmoji">🍣</div>
+      <div class="lcd-big" style="color:var(--pink);text-shadow:none;font-size:26px;margin:4px 0 14px;" id="practiceWord">すし</div>
+    </div>
+    <div class="phone" style="margin-top:12px;">
+      <div class="screen">
+        <div class="lbl">INPUT <span style="float:right" id="practiceStars">⭐×0</span></div>
+        <div class="lcd-num" id="practiceDisplay"><span class="cursor"></span></div>
+        <div class="status-line" id="practiceStatus">すうじを おしてね</div>
+      </div>
+      <div class="keypad" id="keypadPractice">
+        <button class="key" data-key="1"><span class="digit">1</span><span class="kana">あ行</span></button>
+        <button class="key" data-key="2"><span class="digit">2</span><span class="kana">か行</span></button>
+        <button class="key" data-key="3"><span class="digit">3</span><span class="kana">さ行</span></button>
+        <button class="key" data-key="4"><span class="digit">4</span><span class="kana">た行</span></button>
+        <button class="key" data-key="5"><span class="digit">5</span><span class="kana">な行</span></button>
+        <button class="key" data-key="6"><span class="digit">6</span><span class="kana">は行</span></button>
+        <button class="key" data-key="7"><span class="digit">7</span><span class="kana">ま行</span></button>
+        <button class="key" data-key="8"><span class="digit">8</span><span class="kana">や行</span></button>
+        <button class="key" data-key="9"><span class="digit">9</span><span class="kana">ら行</span></button>
+        <button class="key func" data-key="*"><span class="digit">✕</span><span class="kana">けす</span></button>
+        <button class="key" data-key="0"><span class="digit">0</span><span class="kana">わ行</span></button>
+        <button class="key send" data-key="#"><span class="digit">送信</span><span class="kana">#</span></button>
+      </div>
+      <div class="cord"></div>
+    </div>
+    <button class="bigbtn" id="practiceSkipBtn" style="display:none;margin:16px auto 0;">ほんばんへ すすむ</button>
+  </div>
+
+  <!-- ② 受話器を上げる -->
+  <div class="screen-block" id="screenLift">
+    <div class="card">
+      <div class="receiver-icon" id="receiverIcon">☎️</div>
+      <p>公衆電話の前に到着した。<br>まずは受話器をあげよう。</p>
+      <button class="bigbtn" id="liftBtn">受話器をあげる</button>
+    </div>
+  </div>
+
+  <!-- ③ 相手の番号をダイヤル -->
+  <div class="screen-block" id="screenDial">
+    <div class="phone">
+      <div class="recipient">
+        <div class="avatar">🧑</div>
+        <div class="info"><div class="name">タロー君</div><div class="num" id="recipientNumDisp">03-1234-5678</div></div>
+      </div>
+      <div class="screen">
+        <div class="lbl">DIAL</div>
+        <div class="lcd-num" id="dialDisplay"><span class="cursor"></span></div>
+        <div class="status-line" id="dialStatus">番号どおりに おしてね</div>
+      </div>
+      <div class="keypad" id="keypadDial">
+        <button class="key" data-key="1"><span class="digit">1</span></button>
+        <button class="key" data-key="2"><span class="digit">2</span></button>
+        <button class="key" data-key="3"><span class="digit">3</span></button>
+        <button class="key" data-key="4"><span class="digit">4</span></button>
+        <button class="key" data-key="5"><span class="digit">5</span></button>
+        <button class="key" data-key="6"><span class="digit">6</span></button>
+        <button class="key" data-key="7"><span class="digit">7</span></button>
+        <button class="key" data-key="8"><span class="digit">8</span></button>
+        <button class="key" data-key="9"><span class="digit">9</span></button>
+        <button class="key func" data-key="*"><span class="digit">✕</span><span class="kana">けす</span></button>
+        <button class="key" data-key="0"><span class="digit">0</span></button>
+        <button class="key func" data-key="#"><span class="digit">ー</span></button>
+      </div>
+      <div class="cord"></div>
+    </div>
+  </div>
+
+  <!-- ④ ＊2＊2 モード切替 -->
+  <div class="screen-block" id="screenMode">
+    <div class="phone">
+      <div class="instr">📟 つながった！つづけて「＊2＊2」を押して<br>かな入力モードに切り替えよう</div>
+      <div class="screen">
+        <div class="lbl">MODE CODE</div>
+        <div class="lcd-num" id="modeDisplay"><span class="cursor"></span></div>
+        <div class="status-line" id="modeStatus">＊2＊2 と おしてね</div>
+      </div>
+      <div class="keypad" id="keypadMode">
+        <button class="key" data-key="1"><span class="digit">1</span></button>
+        <button class="key" data-key="2"><span class="digit">2</span></button>
+        <button class="key" data-key="3"><span class="digit">3</span></button>
+        <button class="key" data-key="4"><span class="digit">4</span></button>
+        <button class="key" data-key="5"><span class="digit">5</span></button>
+        <button class="key" data-key="6"><span class="digit">6</span></button>
+        <button class="key" data-key="7"><span class="digit">7</span></button>
+        <button class="key" data-key="8"><span class="digit">8</span></button>
+        <button class="key" data-key="9"><span class="digit">9</span></button>
+        <button class="key send" data-key="*"><span class="digit">＊</span></button>
+        <button class="key" data-key="0"><span class="digit">0</span></button>
+        <button class="key func" data-key="C"><span class="digit">✕</span><span class="kana">けす</span></button>
+      </div>
+      <div class="cord"></div>
+    </div>
+  </div>
+
+  <!-- ⑤ ゲーム本体 -->
+  <div class="screen-block" id="gameArea">
+    <div class="hud">
+      <span class="chip call" id="callChip">📞 通話中</span>
+      <span class="chip score" id="scoreChip">0 pt</span>
+      <span class="chip combo" id="comboChip">🔥0</span>
+      <span class="chip fever" id="feverChip">🌈 FEVER!</span>
+    </div>
+    <div class="timerbar-outer"><div class="timerbar-inner" id="timerBar"></div></div>
+    <div class="phone" id="gamePhone">
+      <div class="screen" id="screen">
+        <div class="lbl">MESSAGE <span id="stageLbl"></span></div>
+        <div class="lcd-big" id="targetWord">おはよう</div>
+        <div class="lbl">INPUT</div>
+        <div class="lcd-num" id="display"><span class="cursor"></span></div>
+        <div class="status-line" id="status">すうじを おしてね</div>
+      </div>
+      <div class="keypad" id="keypad">
+        <button class="key" data-key="1"><span class="digit">1</span><span class="kana">あ行</span></button>
+        <button class="key" data-key="2"><span class="digit">2</span><span class="kana">か行</span></button>
+        <button class="key" data-key="3"><span class="digit">3</span><span class="kana">さ行</span></button>
+        <button class="key" data-key="4"><span class="digit">4</span><span class="kana">た行</span></button>
+        <button class="key" data-key="5"><span class="digit">5</span><span class="kana">な行</span></button>
+        <button class="key" data-key="6"><span class="digit">6</span><span class="kana">は行</span></button>
+        <button class="key" data-key="7"><span class="digit">7</span><span class="kana">ま行</span></button>
+        <button class="key" data-key="8"><span class="digit">8</span><span class="kana">や行</span></button>
+        <button class="key" data-key="9"><span class="digit">9</span><span class="kana">ら行</span></button>
+        <button class="key func" data-key="*"><span class="digit">✕</span><span class="kana">けす</span></button>
+        <button class="key" data-key="0"><span class="digit">0</span><span class="kana">わ行</span></button>
+        <button class="key send" data-key="#"><span class="digit">送信</span><span class="kana">#</span></button>
+      </div>
+      <div class="cord"></div>
+    </div>
+    <button class="tablebtn" id="openTable">❓ 変換表をみる</button>
+    <button class="bigbtn pink" id="hangupBtn" style="display:block;margin:14px auto 0;">📴 受話器を置いて終わる</button>
+  </div>
+
+  <!-- ⑥ リザルト -->
+  <div class="screen-block" id="result">
+    <div class="card result">
+      <h2>おつかれさま！</h2>
+      <div style="font-size:12px;color:#8a7aa8;">ガチャ…ブブブブ…</div>
+      <div class="num" id="finalScore">0</div>
+      <div style="font-size:12px; color:#8a7aa8; margin-top:4px;">さいだいコンボ： <span id="finalCombo">0</span></div>
+      <button class="bigbtn" id="restartBtn" style="margin-top:16px;">もういちど あそぶ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>2タッチ変換表</h3>
+    <table class="mini-table">
+      <tr><th></th><th>1あ</th><th>2い</th><th>3う</th><th>4え</th><th>5お</th></tr>
+      <tr><th>1</th><td><b>あ</b><span>11</span></td><td><b>い</b><span>12</span></td><td><b>う</b><span>13</span></td><td><b>え</b><span>14</span></td><td><b>お</b><span>15</span></td></tr>
+      <tr><th>2</th><td><b>か</b><span>21</span></td><td><b>き</b><span>22</span></td><td><b>く</b><span>23</span></td><td><b>け</b><span>24</span></td><td><b>こ</b><span>25</span></td></tr>
+      <tr><th>3</th><td><b>さ</b><span>31</span></td><td><b>し</b><span>32</span></td><td><b>す</b><span>33</span></td><td><b>せ</b><span>34</span></td><td><b>そ</b><span>35</span></td></tr>
+      <tr><th>4</th><td><b>た</b><span>41</span></td><td><b>ち</b><span>42</span></td><td><b>つ</b><span>43</span></td><td><b>て</b><span>44</span></td><td><b>と</b><span>45</span></td></tr>
+      <tr><th>5</th><td><b>な</b><span>51</span></td><td><b>に</b><span>52</span></td><td><b>ぬ</b><span>53</span></td><td><b>ね</b><span>54</span></td><td><b>の</b><span>55</span></td></tr>
+      <tr><th>6</th><td><b>は</b><span>61</span></td><td><b>ひ</b><span>62</span></td><td><b>ふ</b><span>63</span></td><td><b>へ</b><span>64</span></td><td><b>ほ</b><span>65</span></td></tr>
+      <tr><th>7</th><td><b>ま</b><span>71</span></td><td><b>み</b><span>72</span></td><td><b>む</b><span>73</span></td><td><b>め</b><span>74</span></td><td><b>も</b><span>75</span></td></tr>
+      <tr><th>8</th><td><b>や</b><span>81</span></td><td>―</td><td><b>ゆ</b><span>83</span></td><td>―</td><td><b>よ</b><span>85</span></td></tr>
+      <tr><th>9</th><td><b>ら</b><span>91</span></td><td><b>り</b><span>92</span></td><td><b>る</b><span>93</span></td><td><b>れ</b><span>94</span></td><td><b>ろ</b><span>95</span></td></tr>
+      <tr><th>0</th><td><b>わ</b><span>01</span></td><td><b>を</b><span>02</span></td><td><b>ん</b><span>03</span></td><td><b>゛</b><span>04</span></td><td><b>゜</b><span>05</span></td></tr>
+    </table>
+    <div class="extra">
+      濁点/半濁点＝清音のあと 04／05（例：が＝21+04）<br>
+      小文字（っゃゅょ）＝大文字で代用<br>
+      記号：♥89　！68　？67　、88　。80<br>
+      モード切替：＊2＊2（実在の東京テレメッセージ系コマンド）
+    </div>
+    <button class="closebtn" id="closeTable">とじる</button>
+  </div>
+</div>
+
+<script>
+/* ===== 変換テーブル ===== */
+const CODE = {
+  'あ':'11','い':'12','う':'13','え':'14','お':'15','か':'21','き':'22','く':'23','け':'24','こ':'25',
+  'さ':'31','し':'32','す':'33','せ':'34','そ':'35','た':'41','ち':'42','つ':'43','て':'44','と':'45',
+  'な':'51','に':'52','ぬ':'53','ね':'54','の':'55','は':'61','ひ':'62','ふ':'63','へ':'64','ほ':'65',
+  'ま':'71','み':'72','む':'73','め':'74','も':'75','や':'81','ゆ':'83','よ':'85',
+  'ら':'91','り':'92','る':'93','れ':'94','ろ':'95','わ':'01','を':'02','ん':'03',
+  'が':'2104','ぎ':'2204','ぐ':'2304','げ':'2404','ご':'2504','ざ':'3104','じ':'3204','ず':'3304','ぜ':'3404','ぞ':'3504',
+  'だ':'4104','ぢ':'4204','づ':'4304','で':'4404','ど':'4504','ば':'6104','び':'6204','ぶ':'6304','べ':'6404','ぼ':'6504',
+  'ぱ':'6105','ぴ':'6205','ぷ':'6305','ぺ':'6405','ぽ':'6505','っ':'43','ゃ':'81','ゅ':'83','ょ':'85',
+  '、':'88','。':'80','！':'68','？':'67','♥':'89'
+};
+function toHiragana(c){
+  const code = c.charCodeAt(0);
+  if(code>=0x30A1 && code<=0x30F6) return String.fromCharCode(code-0x60);
+  return c;
+}
+function toCode(word){ return word.split('').map(c=>CODE[toHiragana(c)]||'').join(''); }
+
+const WORDS = ["おはよう","ありがとう","だいすき","がんばって","だいじょうぶ","おやすみ！","しあわせ♥"];
+const RECIPIENT_NUM = "0312345678"; // 市内局番が「1」始まりのため制度上実在しない番号
+let stage=0, score=0, combo=0, bestCombo=0, buffer="", timeLeft=0, timerId=null, timeLimit=0, locked=false;
+let playerName="ゆかり";
+
+/* ===== サウンド ===== */
+let audioCtx=null;
+function getCtx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); return audioCtx; }
+const DTMF = {"1":[697,1209],"2":[697,1336],"3":[697,1477],"4":[770,1209],"5":[770,1336],"6":[770,1477],
+  "7":[852,1209],"8":[852,1336],"9":[852,1477],"*":[941,1209],"0":[941,1336],"#":[941,1477]};
+function playDTMF(key){
+  const f=DTMF[key]; if(!f) return; const ctx=getCtx(); const now=ctx.currentTime; const dur=0.13;
+  const gain=ctx.createGain(); gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.26,now+0.01); gain.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+  gain.connect(ctx.destination);
+  f.forEach(fr=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=fr; o.connect(gain); o.start(now); o.stop(now+dur+0.02); });
+}
+function playJingle(ok){
+  const ctx=getCtx(); const now=ctx.currentTime; const notes= ok?[880,1108,1318]:[440,392];
+  notes.forEach((f,i)=>{ const o=ctx.createOscillator(); const g=ctx.createGain(); o.type="square"; o.frequency.value=f;
+    const t=now+i*0.11; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.12); });
+}
+let dialOsc=null;
+function playDialTone(){
+  stopDialTone(); const ctx=getCtx(); const osc=ctx.createOscillator(); const g=ctx.createGain();
+  osc.type="sine"; osc.frequency.value=400; g.gain.value=0.045; osc.connect(g); g.connect(ctx.destination); osc.start(); dialOsc={osc,g};
+}
+function stopDialTone(){ if(dialOsc){ try{dialOsc.osc.stop();}catch(e){} dialOsc=null; } }
+function playRingOnce(){
+  const ctx=getCtx(); const now=ctx.currentTime;
+  for(let i=0;i<2;i++){ const t=now+i*0.6; const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type="sine"; o.frequency.value=400; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.42); }
+}
+function playClick(){
+  const ctx=getCtx(); const now=ctx.currentTime; const o=ctx.createOscillator(); const g=ctx.createGain();
+  o.type="square"; o.frequency.value=120; g.gain.setValueAtTime(0.3,now); g.gain.exponentialRampToValueAtTime(0.0001,now+0.06);
+  o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+0.07);
+}
+function playModeChime(){
+  const ctx=getCtx(); const now=ctx.currentTime;
+  [660,880,1320].forEach((f,i)=>{ const t=now+i*0.09; const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.16); });
+}
+function playBuzz(){
+  const ctx=getCtx(); const now=ctx.currentTime;
+  for(let i=0;i<4;i++){ const t=now+i*0.12; const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type="square"; o.frequency.value=90; g.gain.setValueAtTime(0.2,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.08);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.09); }
+}
+function playHeartbeat(){
+  const ctx=getCtx(); const now=ctx.currentTime;
+  [[0,110,0.34],[0.12,88,0.24]].forEach(([dt,freq,vol])=>{
+    const t=now+dt; const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.17);
+  });
+}
+function playFeverJingle(){
+  const ctx=getCtx(); const now=ctx.currentTime;
+  [523,659,784,1046].forEach((f,i)=>{ const t=now+i*0.08; const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type="square"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.14); });
+}
+function playSlideBonusJingle(){
+  const ctx=getCtx(); const now=ctx.currentTime;
+  [784,988,1318].forEach((f,i)=>{ const t=now+i*0.07; const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.15); });
+}
+
+/* ===== 画面切替 ===== */
+function showScreen(id){
+  document.querySelectorAll(".screen-block").forEach(el=>el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ===== ①名前登録 ===== */
+async function loadName(){
+  try{ const r = await window.storage.get("pokebell-player-name"); return r ? r.value : null; }catch(e){ return null; }
+}
+async function saveName(name){
+  try{ await window.storage.set("pokebell-player-name", name); }catch(e){}
+}
+document.getElementById("nameSaveBtn").onclick = async ()=>{
+  const v = document.getElementById("nameInput").value.trim();
+  playerName = v || "ゆかり";
+  await saveName(playerName);
+  showScreen("screenPractice");
+  startPractice();
+};
+document.getElementById("gearBtn").onclick = ()=>{
+  document.getElementById("nameInput").value = playerName;
+  showScreen("screenName");
+};
+
+/* ===== ②受話器を上げる ===== */
+document.getElementById("liftBtn").onclick = ()=>{
+  const icon=document.getElementById("receiverIcon");
+  icon.classList.add("lifted");
+  playDialTone();
+  setTimeout(()=>{
+    stopDialTone();
+    showScreen("screenDial");
+    document.getElementById("recipientNumDisp").textContent = RECIPIENT_NUM.slice(0,2)+"-"+RECIPIENT_NUM.slice(2,6)+"-"+RECIPIENT_NUM.slice(6);
+  }, 1400);
+};
+
+/* ===== ③番号ダイヤル ===== */
+let dialBuffer="";
+function renderDial(){
+  document.getElementById("dialDisplay").innerHTML = dialBuffer.split("").join(" ") + '<span class="cursor"></span>';
+}
+document.getElementById("keypadDial").addEventListener("click",(e)=>{
+  const btn=e.target.closest(".key"); if(!btn) return;
+  const key=btn.dataset.key;
+  btn.classList.remove("pressed"); void btn.offsetWidth; btn.classList.add("pressed");
+  setTimeout(()=>btn.classList.remove("pressed"),250);
+
+  if(key==="*"){ dialBuffer=dialBuffer.slice(0,-1); playDTMF("*"); renderDial(); return; }
+  if(key==="#"){ return; }
+  playDTMF(key);
+  dialBuffer+=key;
+  renderDial();
+  if(dialBuffer===RECIPIENT_NUM){
+    document.getElementById("dialStatus").textContent="つながっています…";
+    document.getElementById("dialStatus").className="status-line ok";
+    playRingOnce();
+    setTimeout(()=>{
+      playClick();
+      showScreen("screenMode");
+    }, 1500);
+  } else if(dialBuffer.length >= RECIPIENT_NUM.length){
+    document.getElementById("dialStatus").textContent="ばんごうが ちがうよ、けして やりなおそう";
+    document.getElementById("dialStatus").className="status-line ng";
+  }
+});
+
+/* ===== ④＊2＊2モード切替 ===== */
+let modeBuffer="";
+function renderMode(){
+  document.getElementById("modeDisplay").innerHTML = modeBuffer.split("").join(" ") + '<span class="cursor"></span>';
+}
+document.getElementById("keypadMode").addEventListener("click",(e)=>{
+  const btn=e.target.closest(".key"); if(!btn) return;
+  const key=btn.dataset.key;
+  btn.classList.remove("pressed"); void btn.offsetWidth; btn.classList.add("pressed");
+  setTimeout(()=>btn.classList.remove("pressed"),250);
+
+  if(key==="C"){ modeBuffer=""; renderMode(); return; }
+  playDTMF(key==="*" ? "*" : key);
+  modeBuffer+=key;
+  renderMode();
+  if(modeBuffer==="*2*2"){
+    document.getElementById("modeStatus").textContent="かな入力モード ON！";
+    document.getElementById("modeStatus").className="status-line ok";
+    playModeChime();
+    setTimeout(()=>{ showScreen("gameArea"); startStage(); }, 1000);
+  } else if(modeBuffer.length>=4){
+    document.getElementById("modeStatus").textContent="ちがうよ、けして もう一回！";
+    document.getElementById("modeStatus").className="status-line ng";
+    setTimeout(()=>{ modeBuffer=""; renderMode(); document.getElementById("modeStatus").textContent="＊2＊2 と おしてね"; document.getElementById("modeStatus").className="status-line"; },900);
+  }
+});
+
+/* ===== ②' れんしゅう（すしステージ）===== */
+const PRACTICE = [
+  {word:"すし", emoji:"🍣"},
+  {word:"タイ", emoji:"🐟"},
+  {word:"イクラ", emoji:"🟠"},
+  {word:"まぐろ", emoji:"🍣"}
+];
+let pIndex=0, pBuffer="", pStars=0, pLocked=false;
+
+function renderPracticeDisplay(){
+  document.getElementById("practiceDisplay").innerHTML = pBuffer.replace(/(.{2})/g,"$1 ").trim() + '<span class="cursor"></span>';
+}
+function startPractice(){
+  pIndex=0; pStars=0; pBuffer=""; pLocked=false;
+  document.getElementById("practiceStars").textContent="⭐×0";
+  document.getElementById("practiceSkipBtn").style.display="none";
+  showPracticeWord();
+}
+function showPracticeWord(){
+  pBuffer=""; pLocked=false; renderPracticeDisplay();
+  const item = PRACTICE[pIndex];
+  document.getElementById("practiceEmoji").textContent = item.emoji;
+  document.getElementById("practiceWord").textContent = item.word;
+  document.getElementById("practiceProgress").textContent = `${pIndex+1}/${PRACTICE.length}`;
+  document.getElementById("practiceStatus").textContent = "すうじを おしてね";
+  document.getElementById("practiceStatus").className = "status-line";
+}
+document.getElementById("keypadPractice").addEventListener("click",(e)=>{
+  const btn=e.target.closest(".key"); if(!btn||pLocked) return;
+  const key=btn.dataset.key;
+  playDTMF(key);
+  btn.classList.remove("pressed"); void btn.offsetWidth; btn.classList.add("pressed");
+  setTimeout(()=>btn.classList.remove("pressed"),250);
+
+  if(key==="*"){
+    pBuffer=pBuffer.slice(0,-1);
+  } else if(key==="#"){
+    const answer=toCode(PRACTICE[pIndex].word);
+    if(pBuffer===answer){
+      pLocked=true;
+      pStars++;
+      document.getElementById("practiceStars").textContent=`⭐×${pStars}`;
+      document.getElementById("practiceStatus").textContent="★ せいかい！";
+      document.getElementById("practiceStatus").className="status-line ok";
+      playJingle(true);
+      setTimeout(()=>{
+        pIndex++;
+        if(pIndex>=PRACTICE.length){
+          document.getElementById("practiceWord").textContent="れんしゅう かんりょう！";
+          document.getElementById("practiceEmoji").textContent="🎉";
+          document.getElementById("practiceStatus").textContent="よくできました";
+          document.getElementById("practiceStatus").className="status-line ok";
+          document.getElementById("practiceDisplay").innerHTML="";
+          document.getElementById("practiceSkipBtn").style.display="block";
+        } else {
+          showPracticeWord();
+        }
+      }, 1100);
+    } else {
+      document.getElementById("practiceStatus").textContent="おしい、もういちど！";
+      document.getElementById("practiceStatus").className="status-line ng";
+      playJingle(false);
+      pBuffer="";
+    }
+  } else {
+    if(pBuffer.length<16) pBuffer+=key;
+  }
+  renderPracticeDisplay();
+});
+document.getElementById("practiceSkipBtn").onclick = ()=> showScreen("screenLift");
+
+/* ===== ⑤ゲーム本体 ===== */
+const displayEl=document.getElementById("display"), statusEl=document.getElementById("status"),
+  targetEl=document.getElementById("targetWord"), stageLbl=document.getElementById("stageLbl"),
+  scoreChip=document.getElementById("scoreChip"), comboChip=document.getElementById("comboChip"),
+  timerBar=document.getElementById("timerBar"), screenEl=document.getElementById("screen");
+
+let heartbeatId=null, heartbeatActive=false;
+let feverActive=false, feverStagesLeft=0;
+
+function scheduleHeartbeat(){
+  if(locked || timeLeft<=0) return;
+  playHeartbeat();
+  const pct = Math.max(timeLeft/timeLimit, 0.02);
+  const interval = 180 + pct*900; // 残り時間が減るほど間隔が短くなる
+  heartbeatId = setTimeout(scheduleHeartbeat, interval);
+}
+function stopHeartbeat(){ clearTimeout(heartbeatId); heartbeatId=null; heartbeatActive=false; }
+
+function startFever(){
+  feverActive=true; feverStagesLeft=1;
+  document.getElementById("feverChip").classList.add("show");
+  document.getElementById("gamePhone").classList.add("fever");
+  playFeverJingle();
+}
+function endFever(){
+  feverActive=false; feverStagesLeft=0;
+  document.getElementById("feverChip").classList.remove("show");
+  document.getElementById("gamePhone").classList.remove("fever");
+}
+
+function renderDisplay(){ displayEl.innerHTML = buffer.replace(/(.{2})/g,"$1 ").trim() + '<span class="cursor"></span>'; }
+function renderHud(){ stageLbl.textContent=`${stage+1}/${WORDS.length}`; scoreChip.textContent=`${score} pt`; comboChip.textContent=`🔥${combo}`; }
+
+function startStage(){
+  buffer=""; locked=false; renderDisplay();
+  const word=WORDS[stage];
+  targetEl.textContent=word;
+  statusEl.textContent="すうじを おしてね"; statusEl.className="status-line";
+  timeLimit = Math.max(15 - stage*1.2, 6);
+  if(feverActive) timeLimit += 4;
+  timeLeft = timeLimit;
+  timerBar.style.width="100%"; timerBar.style.background="var(--lcd)";
+  stopHeartbeat();
+  renderHud();
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    timeLeft -= 0.1;
+    const pct = Math.max(timeLeft/timeLimit,0)*100;
+    timerBar.style.width = pct+"%";
+    if(pct<30) timerBar.style.background="#ff8c8c"; else if(pct<60) timerBar.style.background="var(--gold)"; else timerBar.style.background="var(--lcd)";
+    if(pct<30 && !heartbeatActive && !locked){ heartbeatActive=true; scheduleHeartbeat(); }
+    if(timeLeft<=0){ clearInterval(timerId); handleTimeout(); }
+  },100);
+}
+function handleTimeout(){
+  if(locked) return; locked=true;
+  stopHeartbeat();
+  combo=0; renderHud();
+  statusEl.textContent = `⏰ じかんぎれ… こたえ：${toCode(WORDS[stage])}`;
+  statusEl.className="status-line ng";
+  playJingle(false);
+  if(feverActive){ feverStagesLeft--; if(feverStagesLeft<=0) endFever(); }
+  setTimeout(nextStage, 1600);
+}
+function nextStage(){
+  stage++;
+  if(stage>=WORDS.length){ finishCall(); return; }
+  startStage();
+}
+document.getElementById("keypad").addEventListener("click",(e)=>{
+  const btn=e.target.closest(".key"); if(!btn||locked) return;
+  const key=btn.dataset.key;
+  playDTMF(key);
+  btn.classList.remove("pressed"); void btn.offsetWidth; btn.classList.add("pressed");
+  setTimeout(()=>btn.classList.remove("pressed"),250);
+
+  if(key==="*"){
+    buffer=buffer.slice(0,-1);
+  } else if(key==="#"){
+    const answer=toCode(WORDS[stage]);
+    if(buffer===answer){
+      locked=true; clearInterval(timerId); stopHeartbeat();
+      const pctRemain = timeLimit>0 ? timeLeft/timeLimit : 0;
+      const isSlide = pctRemain <= 0.15;
+      const wasFever = feverActive;
+      const bonus = Math.round(timeLeft*10);
+      combo++; bestCombo=Math.max(bestCombo,combo);
+      let gain = 100 + bonus + combo*10;
+      if(wasFever) gain *= 2;
+      if(isSlide) gain += 80;
+      score += gain;
+      renderHud();
+
+      if(isSlide){
+        statusEl.textContent = `🔥ドキドキ達成！！ +${gain}pt`;
+        screenEl.classList.remove("flashgold"); void screenEl.offsetWidth; screenEl.classList.add("flashgold");
+        playSlideBonusJingle();
+      } else {
+        statusEl.textContent = `★ せいかい！ +${gain}pt${wasFever?"（フィーバー中×2！）":""}`;
+        playJingle(true);
+      }
+      statusEl.className="status-line ok";
+
+      if(combo>0 && combo%3===0 && !feverActive) startFever();
+      if(wasFever){ feverStagesLeft--; if(feverStagesLeft<=0) endFever(); }
+
+      setTimeout(nextStage, 1300);
+    } else {
+      stopHeartbeat();
+      combo=0; renderHud();
+      statusEl.textContent="✕ ちがうよ、もう一回！";
+      statusEl.className="status-line ng";
+      screenEl.classList.remove("shake"); void screenEl.offsetWidth; screenEl.classList.add("shake");
+      playJingle(false);
+      buffer="";
+    }
+  } else {
+    if(buffer.length<16) buffer+=key;
+  }
+  renderDisplay();
+});
+
+/* ===== ⑥受話器を置く／リザルト ===== */
+function finishCall(){
+  clearInterval(timerId);
+  stopHeartbeat();
+  document.getElementById("hangupBtn").dataset.auto = "1";
+}
+document.getElementById("hangupBtn").onclick = ()=>{
+  clearInterval(timerId);
+  playClick();
+  setTimeout(()=>{
+    playBuzz();
+    document.getElementById("finalScore").textContent=score;
+    document.getElementById("finalCombo").textContent=bestCombo;
+    showScreen("result");
+  }, 400);
+};
+
+document.getElementById("openTable").onclick=()=>document.getElementById("modalBg").classList.add("show");
+document.getElementById("closeTable").onclick=()=>document.getElementById("modalBg").classList.remove("show");
+document.getElementById("modalBg").addEventListener("click",(e)=>{ if(e.target.id==="modalBg") e.currentTarget.classList.remove("show"); });
+
+document.getElementById("restartBtn").onclick=()=>{
+  stage=0; score=0; combo=0; bestCombo=0; dialBuffer=""; modeBuffer="";
+  stopHeartbeat(); endFever();
+  showScreen("screenLift");
+};
+
+/* ===== 初期化 ===== */
+(async ()=>{
+  const saved = await loadName();
+  if(saved){ playerName = saved; showScreen("screenLift"); }
+  else{ showScreen("screenName"); }
+})();
+</script>
+</body>
+</html>
